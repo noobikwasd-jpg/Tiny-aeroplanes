@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Steampunk Sky v4.0</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #87ceeb; font-family: 'Courier New', monospace; }
+
+        /* НЕБО С ГРАДИЕНТОМ */
+        .sky {
+            position: relative; width: 100%; height: 65%;
+            background: linear-gradient(to bottom, #4facfe 0%, #87ceeb 100%);
+        }
+
+        /* ТУМАН ВМЕСТО ГРИБОВ-ОБЛАКОВ */
+        .mist {
+            position: absolute; width: 300px; height: 100px; 
+            background: rgba(255, 255, 255, 0.4); 
+            filter: blur(40px); border-radius: 50%;
+            animation: float-mist linear infinite;
+        }
+
+        /* ЛУГ */
+        .meadow {
+            position: absolute; bottom: 0; width: 100%; height: 35%;
+            background: linear-gradient(to bottom, #56a935 0%, #2d5a27 100%);
+            z-index: 10;
+            box-shadow: 0 -20px 50px rgba(0,0,0,0.1);
+        }
+
+        /* РЕДКИЕ ДИРИЖАБЛИ */
+        .airship {
+            position: absolute; z-index: 5;
+            animation: fly-slow linear infinite;
+            filter: drop-shadow(10px 10px 15px rgba(0,0,0,0.2));
+        }
+
+        .balloon {
+            width: 180px; height: 65px; background: #5d4037;
+            border-radius: 100px / 40px;
+            position: relative;
+            border-bottom: 3px solid #3e2723;
+        }
+
+        /* ХВОСТ ДИРИЖАБЛЯ */
+        .fin {
+            position: absolute; left: -10px; top: 10px;
+            width: 30px; height: 45px; background: #3e2723;
+            clip-path: polygon(0 0, 100% 20%, 100% 80%, 0 100%);
+        }
+
+        .cabin {
+            width: 60px; height: 20px; background: #b87333;
+            position: absolute; bottom: -15px; left: 60px;
+            border-radius: 2px 2px 10px 10px;
+            border: 1px solid #8b4513;
+        }
+
+        /* МЕНЮ */
+        #menu {
+            position: fixed; inset: 0; z-index: 100;
+            background: #1a0f0a; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            border: 15px solid #d4af37; transition: 1s;
+        }
+        #menu.hidden { opacity: 0; pointer-events: none; transform: scale(1.1); }
+
+        h1 { color: #d4af37; font-size: 45px; letter-spacing: 5px; text-align: center; }
+        button {
+            padding: 20px 40px; font-size: 22px; background: #b87333;
+            color: white; border: 3px solid #d4af37; cursor: pointer;
+            font-family: inherit; transition: 0.3s;
+        }
+        button:hover { background: #d4af37; color: #1a0f0a; }
+
+        /* АНИМАЦИИ */
+        @keyframes fly-slow {
+            from { left: -300px; }
+            to { left: 110%; }
+        }
+        @keyframes float-mist {
+            from { transform: translateX(-400px); }
+            to { transform: translateX(100vw); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="menu">
+    <h1>AERODROME 12</h1>
+    <button onclick="document.getElementById('menu').className='hidden'">ЗАПУСК СИСТЕМ</button>
+</div>
+
+<div class="sky" id="main-sky"></div>
+<div class="meadow"></div>
+
+<script>
+    const sky = document.getElementById('main-sky');
+
+    // Генерируем редкую дымку вместо грибов
+    for (let i = 0; i < 6; i++) {
+        const m = document.createElement('div');
+        m.className = 'mist';
+        m.style.top = Math.random() * 50 + '%';
+        m.style.left = Math.random() * 100 + '%';
+        m.style.width = (Math.random() * 200 + 200) + 'px';
+        m.style.animationDuration = (Math.random() * 50 + 80) + 's';
+        sky.appendChild(m);
+    }
+
+    // Создаем дирижабль (теперь реже)
+    function spawnShip() {
+        const s = document.createElement('div');
+        s.className = 'airship';
+        s.innerHTML = `
+            <div class="fin"></div>
+            <div class="balloon">
+                <div class="cabin"></div>
+            </div>
+        `;
+        s.style.top = (Math.random() * 40 + 5) + '%';
+        // Время полета от 30 до 50 секунд (медленно и редко)
+        s.style.animationDuration = (Math.random() * 20 + 30) + 's';
+        s.style.transform = `scale(${Math.random() * 0.4 + 0.7})`;
+        sky.appendChild(s);
+
+        // Удаляем после пролета, чтобы не грузить память
+        setTimeout(() => s.remove(), 60000);
+    }
+
+    // Запускаем первый и потом раз в 15-20 секунд
+    spawnShip();
+    setInterval(spawnShip, 18000);
+</script>
+</body>
+</html>
